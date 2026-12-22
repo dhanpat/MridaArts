@@ -1,0 +1,5 @@
+.hostinger/
+*.log
+config.php
+mrida-data/
+.claude/

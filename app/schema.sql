@@ -1,0 +1,107 @@
+CREATE TABLE IF NOT EXISTS settings (
+  k VARCHAR(60) NOT NULL PRIMARY KEY,
+  v MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(60) NOT NULL UNIQUE,
+  pass_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(20) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  at DATETIME NOT NULL,
+  KEY kind_ip (kind, ip, at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  blurb VARCHAR(255) NOT NULL DEFAULT '',
+  sort INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(100) NOT NULL UNIQUE,
+  category_id INT NULL,
+  name VARCHAR(150) NOT NULL,
+  short VARCHAR(255) NOT NULL DEFAULT '',
+  description TEXT NOT NULL,
+  details TEXT NOT NULL,
+  price INT NOT NULL,
+  compare_price INT NULL,
+  stock INT NULL,
+  colours VARCHAR(255) NOT NULL DEFAULT '',
+  option_label VARCHAR(40) NOT NULL DEFAULT 'Colour',
+  status VARCHAR(10) NOT NULL DEFAULT 'live',
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  sort INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  KEY status_sort (status, sort)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS product_images (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  path VARCHAR(150) NOT NULL,
+  sort INT NOT NULL DEFAULT 0,
+  KEY product (product_id, sort)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS variants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  price INT NULL,
+  image_id INT NULL,
+  available TINYINT(1) NOT NULL DEFAULT 1,
+  sort INT NOT NULL DEFAULT 0,
+  KEY product (product_id, sort)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  number VARCHAR(20) NOT NULL,
+  token CHAR(32) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  phone VARCHAR(15) NOT NULL,
+  email VARCHAR(150) NOT NULL DEFAULT '',
+  address VARCHAR(500) NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  state VARCHAR(60) NOT NULL,
+  pincode VARCHAR(6) NOT NULL,
+  note VARCHAR(500) NOT NULL DEFAULT '',
+  subtotal INT NOT NULL,
+  shipping INT NULL,
+  total INT NOT NULL,
+  payment_status VARCHAR(12) NOT NULL DEFAULT 'pending',
+  status VARCHAR(12) NOT NULL DEFAULT 'new',
+  courier VARCHAR(80) NOT NULL DEFAULT '',
+  tracking VARCHAR(120) NOT NULL DEFAULT '',
+  admin_note TEXT NOT NULL,
+  stock_held TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  KEY number (number),
+  KEY created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT NULL,
+  name VARCHAR(150) NOT NULL,
+  variant VARCHAR(80) NOT NULL DEFAULT '',
+  image VARCHAR(150) NOT NULL DEFAULT '',
+  note VARCHAR(300) NOT NULL DEFAULT '',
+  price INT NOT NULL,
+  qty INT NOT NULL,
+  KEY order_id (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
